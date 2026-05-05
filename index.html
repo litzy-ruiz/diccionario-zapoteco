@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Diccionario Zapoteco</title>
+
+  <style>
+  body {
+    font-family: "Courier New";
+    background: linear-gradient(135deg, #CDB4DB, #BDE0FE);
+    text-align: center;
+    padding: 20px;
+    color: #333;
+  }
+
+  h2 {
+    color: white;
+    margin-bottom: 20px;
+  }
+
+  input {
+    padding: 12px;
+    width: 260px;
+    border-radius: 15px;
+    border: none;
+    outline: none;
+    font-size: 16px;
+    box-shadow: 0 3px 8px rgba(0,0,0,0.1);
+  }
+
+  button {
+    padding: 12px 18px;
+    border: none;
+    border-radius: 15px;
+    background-color: #CDB4DB;
+    color: #333;
+    cursor: pointer;
+    font-size: 16px;
+    transition: 0.3s;
+  }
+
+  button:hover {
+    background-color: #FFC8DD;
+    transform: scale(1.05);
+  }
+
+  #resultado {
+    margin-top: 25px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .card {
+    background: white;
+    padding: 15px;
+    margin: 10px;
+    width: 320px;
+    border-radius: 20px;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+    text-align: left;
+    animation: aparecer 0.4s ease;
+  }
+
+  .titulo {
+    font-weight: bold;
+    font-size: 18px;
+    color: #6D597A;
+  }
+
+  .sub {
+    color: #555;
+    margin-top: 5px;
+  }
+
+  @keyframes aparecer {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+</style>
+</head>
+
+<body>
+
+<h2> Diccionario Español → Zapoteco</h2>
+
+<input type="text" id="entrada" placeholder="Escribe una palabra">
+<br><br>
+<button onclick="traducir()">Buscar</button>
+
+<div id="resultado"></div>
+<hr>
+
+<h3> Agregar nueva palabra</h3>
+
+<input type="text" id="nuevaPalabra" placeholder="Palabra en español">
+<br><br>
+<input type="text" id="nuevoZapoteco" placeholder="Traducción en zapoteco">
+<br><br>
+<input type="text" id="nuevosSinonimos" placeholder="Sinónimos (separados por coma)">
+<br><br>
+
+<button onclick="agregarPalabra()">Guardar</button>
+<script>
+const diccionario = {
+  "dinero": { zapoteco: ["bidxichi", "bueltu"], sinonimos: ["efectivo", "plata"] },
+  "jabón": { zapoteco: ["xabú"], sinonimos: ["limpiador"] },
+  "mesa": { zapoteco: ["mexá"], sinonimos: ["tabla"] },
+  "agua": { zapoteco: ["nisa"], sinonimos: ["líquido"] },
+  "casa": { zapoteco: ["lidxi", "yoo"], sinonimos: ["hogar", "vivienda"] },
+  "casarse": { zapoteco: ["richaga ná'"], sinonimos: ["matrimonio"] },
+  "ir a casa": { zapoteco: ["ribí"], sinonimos: ["volver", "regresar"] },
+  "árbol": { zapoteco: ["yaga"], sinonimos: ["planta"] },
+  "flor": { zapoteco: ["guie'"], sinonimos: ["planta"] },
+  "pozol": { zapoteco: ["cuba"], sinonimos: ["bebida"] },
+  "sollozar": { zapoteco: ["runa"], sinonimos: ["llorar"] },
+  "abandonar": { zapoteco: ["rusa'na"], sinonimos: ["dejar", "irse"] },
+  "abeja": { zapoteco: ["bizu"], sinonimos: ["insecto"] },
+  "ablandar": { zapoteco: ["rusiguudxi"], sinonimos: ["suavizar"] },
+  "apurarse": { zapoteco: ["raca purá"], sinonimos: ["acelerarse"] },
+  "no deja dormir": { zapoteco: ["qué rusisiaasi'"], sinonimos: ["insomnio"] },
+  "dicen": { zapoteco: ["nacabe"], sinonimos: ["comentan"] },
+  "amaneciendo": { zapoteco: ["siado'guie'"], sinonimos: ["al amanecer"] },
+  "hermosa": { zapoteco: ["sicarú"], sinonimos: ["bonita"] },
+  "nadie": { zapoteco: ["guiruti'"], sinonimos: ["ninguno"] },
+  "niño": { zapoteco: ["ba'du'"], sinonimos: ["infante"] },
+  "hamaca": { zapoteco: ["guixhe"], sinonimos: ["columpio"] },
+  "muchacha": { zapoteco: ["badudxaapa"], sinonimos: ["joven"] },
+  "noche": { zapoteco: ["huashinni"], sinonimos: ["oscuridad"] },
+  "luciérnaga": { zapoteco: ["bucuzagui"], sinonimos: ["insecto"] },
+  "pie": { zapoteco: ["gui'xhi'"], sinonimos: ["extremidad"] },
+  "mano": { zapoteco: ["naa"], sinonimos: ["extremidad"] },
+  "uñas": { zapoteco: ["bi'cu naa"], sinonimos: ["uñas"] },
+  "cabeza": { zapoteco: ["quiee"], sinonimos: ["cráneo"] },
+  "nariz": { zapoteco: ["xhi'ña"], sinonimos: ["olfato"] },
+  "cabello": { zapoteco: ["yaga quiee"], sinonimos: ["pelo"] },
+  "ojos": { zapoteco: ["bidxa"], sinonimos: ["vista"] },
+  "pestañas": { zapoteco: ["bi'cu bidxa"], sinonimos: ["vello ocular"] },
+  "cejas": { zapoteco: ["gui'xhi bidxa"], sinonimos: ["vello"] },
+  "oído": { zapoteco: ["diaga"], sinonimos: ["oreja"] },
+  "boca": { zapoteco: ["ru'"], sinonimos: ["labios"] },
+  "brazo": { zapoteco: ["naa yoo"], sinonimos: ["extremidad"] },
+  "codos": { zapoteco: ["laga naa"], sinonimos: ["articulación"] },
+  "pies": { zapoteco: ["gui'xhi'"], sinonimos: ["extremidades"] },
+  "tobillo": { zapoteco: ["laga gui'xhi'"], sinonimos: ["articulación"] },
+  "piernas": { zapoteco: ["xquidxe"], sinonimos: ["extremidades"] },
+  "ombligo": { zapoteco: ["lu'"], sinonimos: ["centro"] },
+  "espalda": { zapoteco: ["xquidxe guie'"], sinonimos: ["dorso"] },
+  "rodillas": { zapoteco: ["xquidxe laga"], sinonimos: ["articulación"] },
+  "muñeca": { zapoteco: ["laga naa gui'xhi"], sinonimos: ["articulación"] },
+  "mentón": { zapoteco: ["lu' quiee"], sinonimos: ["barbilla"] },
+  "frente": { zapoteco: ["laa quiee"], sinonimos: ["parte superior"] },
+  "dedos": { zapoteco: ["bi'cu naa"], sinonimos: ["falanges"] },
+  "quijada": { zapoteco: ["ro' quiee"], sinonimos: ["mandíbula"] },
+  "cachete": { zapoteco: ["xquidxe quiee"], sinonimos: ["mejilla"] },
+  "nicuatole": { zapoteco: ["nicuátul"], sinonimos: ["postre"] },
+  "dulce de coco": { zapoteco: ["dxiña guie' coco"], sinonimos: ["postre"] },
+  "alegría": { zapoteco: ["dulce guenda"], sinonimos: ["dulce de amaranto"] },
+  "cocada": { zapoteco: ["cocada"], sinonimos: ["dulce"] },
+  "dulce de papaya": { zapoteco: ["dxiña papaya"], sinonimos: ["postre"] },
+  "dulce de calabaza": { zapoteco: ["dxiña guie' gui'chi"], sinonimos: ["postre"] },
+  "dulce de leche": { zapoteco: ["dxiña guie' beu"], sinonimos: ["cajeta"] },
+  "caramelo": { zapoteco: ["caramelo"], sinonimos: ["dulce"] },
+  "mazapán": { zapoteco: ["mazapán"], sinonimos: ["dulce"] },
+  "turrón": { zapoteco: ["turrón"], sinonimos: ["dulce"] },
+  "pan dulce": { zapoteco: ["gueta stiidxa"], sinonimos: ["pan"] },
+  "galleta dulce": { zapoteco: ["galleta dxiña"], sinonimos: ["galleta"] },
+  "dulce de tamarindo": { zapoteco: ["dxiña tamarindo"], sinonimos: ["postre"] },
+  "dulce de mango": { zapoteco: ["dxiña mango"], sinonimos: ["postre"] },
+  "dulce de piña": { zapoteco: ["dxiña piña"], sinonimos: ["postre"] },
+  "dulce de plátano": { zapoteco: ["dxiña plátano"], sinonimos: ["postre"] },
+  "dulce de guayaba": { zapoteco: ["dxiña guayaba"], sinonimos: ["postre"] },
+  "dulce de ciruela": { zapoteco: ["dxiña ciruela"], sinonimos: ["postre"] },
+  "dulce de nanche": { zapoteco: ["dxiña nanche"], sinonimos: ["postre"] },
+  "paleta dulce": { zapoteco: ["paleta dxiña"], sinonimos: ["paleta"] },
+  "chicle": { zapoteco: ["chicle"], sinonimos: ["goma"] },
+  "dulce enchilado": { zapoteco: ["dxiña guendaró"], sinonimos: ["dulce picante"] },
+  "dulce de miel": { zapoteco: ["dxiña guie' neza"], sinonimos: ["miel"] },
+  "dulce de ajonjolí": { zapoteco: ["dxiña ajonjolí"], sinonimos: ["postre"] },
+  "dulce de arroz": { zapoteco: ["dxiña arroz"], sinonimos: ["postre"] },
+  "perro": { zapoteco: ["biꞌcuꞌ"], sinonimos: ["can"] },
+  "gato": { zapoteco: ["mixtuꞌ"], sinonimos: ["felino"] },
+  "puerco": { zapoteco: ["bihui"], sinonimos: ["cerdo"] },
+  "caballo": { zapoteco: ["maniꞌ"], sinonimos: ["equino"] },
+  "toro": { zapoteco: ["yuze"], sinonimos: ["res"] },
+  "oveja": { zapoteco: ["dendxuꞌ"], sinonimos: ["cordero"] },
+  "venado": { zapoteco: ["bidxiña"], sinonimos: ["ciervo"] },
+  "chango": { zapoteco: ["migu"], sinonimos: ["mono"] },
+  "burro": { zapoteco: ["ndxurru"], sinonimos: ["asno"] },
+  "coyote": { zapoteco: ["gueuꞌ"], sinonimos: ["canino"] },
+  "mapache": { zapoteco: ["gaꞌnaꞌ"], sinonimos: ["animal"] },
+  "ardilla": { zapoteco: ["chisa"], sinonimos: ["roedor"] },
+  "conejo": { zapoteco: ["lexu"], sinonimos: ["animal"] },
+  "liebre": { zapoteco: ["biana"], sinonimos: ["conejo"] },
+  "armadillo": { zapoteco: ["ngupi"], sinonimos: ["animal"] },
+  "tlacuache": { zapoteco: ["bizi"], sinonimos: ["zarigüeya"] },
+  "zorrillo": { zapoteco: ["beꞌteꞌ"], sinonimos: ["mofeta"] },
+  "ratón": { zapoteco: ["huaga"], sinonimos: ["roedor"] },
+  "murciélago": { zapoteco: ["biguidiribeela"], sinonimos: ["animal"] },
+  "camarón": { zapoteco: ["benda buaa"], sinonimos: ["marisco"] },
+  "cangrejo": { zapoteco: ["bitoope"], sinonimos: ["marisco"] },
+  "caracol": { zapoteco: ["bichubé"], sinonimos: ["molusco"] },
+  "loro": { zapoteco: ["gudxuꞌ"], sinonimos: ["ave"] },
+  "águila": { zapoteco: ["bisiá"], sinonimos: ["ave"] },
+  "garza": { zapoteco: ["xumbeꞌ"], sinonimos: ["ave"] },
+  "blanco": { zapoteco: ["naquichi'"], sinonimos: ["claro"] },
+  "blanco papel": { zapoteco: ["naquichibe gui'chi'"], sinonimos: ["blanco"] },
+  "blanco brumoso": { zapoteco: ["naquichi gupa"], sinonimos: ["blanco"] },
+  "gris": { zapoteco: ["nazahui"], sinonimos: ["grisáceo"] },
+  "negro pálido": { zapoteco: ["nayaase'te"], sinonimos: ["oscuro"] },
+  "negro": { zapoteco: ["nayaase'"], sinonimos: ["oscuro"] },
+  "negro azabache": { zapoteco: ["nayaase' lana"], sinonimos: ["negro"] },
+  "negro azulado": { zapoteco: ["nayaase' buubu"], sinonimos: ["negro"] },
+  "azul marino": { zapoteco: ["naga'gugüi"], sinonimos: ["azul"] },
+  "azul cielo": { zapoteco: ["nasíá"], sinonimos: ["celeste"] },
+  "verde": { zapoteco: ["nayaa"], sinonimos: ["color"] },
+  "verde hoja": { zapoteco: ["nayaa bandaga"], sinonimos: ["verde"] },
+  "verde limón": { zapoteco: ["nayaa ri'ni'"], sinonimos: ["verde"] },
+  "amarillo": { zapoteco: ["naguchi"], sinonimos: ["color"] },
+  "amarillo ámbar": { zapoteco: ["naguchi guieyaala"], sinonimos: ["amarillo"] },
+  "amarillo yema": { zapoteco: ["naguchi goole"], sinonimos: ["amarillo"] },
+  "amarillo oro": { zapoteco: ["naguchi biibi"], sinonimos: ["dorado"] },
+  "amarillo anaranjado": { zapoteco: ["naguchi biguitu"], sinonimos: ["naranja"] },
+  "dorado": { zapoteco: ["nayaachi"], sinonimos: ["oro"] },
+  "café": { zapoteco: ["nayú"], sinonimos: ["marrón"] },
+  "anaranjado": { zapoteco: ["nabiguitu"], sinonimos: ["naranja"] },
+  "anaranjado intenso": { zapoteco: ["nabiguitu rini"], sinonimos: ["naranja"] },
+  "rojo pálido": { zapoteco: ["naxiña' te"], sinonimos: ["rojo"] },
+  "rojo intenso": { zapoteco: ["naxiña' rini"], sinonimos: ["rojo"] },
+  "rojo": { zapoteco: ["naxiña'"], sinonimos: ["color"] },
+  "rosado": { zapoteco: ["naxiñá' yati"], sinonimos: ["rosa"] },
+  "morado": { zapoteco: ["nagugüi"], sinonimos: ["violeta"] }
+};
+
+function traducir() {
+  let palabra = document.getElementById("entrada").value
+    .toLowerCase()
+    .trim();
+
+  let salida = "";
+
+  for (let key in diccionario) {
+    let resultado = diccionario[key];
+    let zapo = resultado.zapoteco.join(" ").toLowerCase();
+
+    if (key.includes(palabra) || zapo.includes(palabra)) {
+      salida += `
+        <div class="card">
+          <div class="titulo">${key}</div>
+          <div class="sub"> Zapoteco: ${resultado.zapoteco.join(", ")}</div>
+          <div class="sub"> Sinónimos: ${resultado.sinonimos.join(", ")}</div>
+        </div>
+      `;
+    }
+  }
+
+  if (salida === "") {
+    salida = "<div class='card'> No encontrada</div>";
+  }
+
+  document.getElementById("resultado").innerHTML = salida;
+}
+
+function agregarPalabra() {
+  let palabra = document.getElementById("nuevaPalabra").value.toLowerCase().trim();
+  let zapoteco = document.getElementById("nuevoZapoteco").value.toLowerCase().trim();
+  let sinonimos = document.getElementById("nuevosSinonimos").value.toLowerCase().split(",");
+
+  if (palabra === "" || zapoteco === "") {
+    alert("Completa los campos");
+    return;
+  }
+
+  diccionario[palabra] = {
+    zapoteco: zapoteco.split(","),
+    sinonimos: sinonimos
+  };
+
+  alert("Palabra agregada");
+
+  document.getElementById("nuevaPalabra").value = "";
+  document.getElementById("nuevoZapoteco").value = "";
+  document.getElementById("nuevosSinonimos").value = "";
+}
+</script>
+
+</body>
+</html>
